@@ -1,0 +1,62 @@
+{
+  "topic": "video editing",
+  "trend_summary": "The editing game has split into two camps: AI-assisted workflows that cut production time by 80%, and raw, unpolished content that's winning on Reels and Shorts precisely because it looks human. The middle ground — over-produced but not AI-fast — is dying. Editors who adapt to both ends of this spectrum are the ones landing clients and growing channels.",
+  "hooks": [
+    {
+      "type": "curiosity_gap",
+      "hook": "The edit that went viral had one thing your tutorials never mention",
+      "why_it_works": "Creates an information gap the viewer needs to close — 'what is that one thing?'"
+    },
+    {
+      "type": "contrarian_opener",
+      "hook": "Stop obsessing over color grading. Nobody cares.",
+      "why_it_works": "Challenges the sacred cow of video editing culture, triggering defensive engagement"
+    },
+    {
+      "type": "pattern_interrupt",
+      "hook": "I edited 30 videos in a day and it broke my channel",
+      "why_it_works": "Quantity-as-problem flips the 'post more' advice everyone expects"
+    },
+    {
+      "type": "identity_hook",
+      "hook": "If you're still manually syncing audio in 2024, I need to talk to you",
+      "why_it_works": "Makes a specific editor feel called out — they click to defend themselves or learn"
+    },
+    {
+      "type": "story_teaser",
+      "hook": "The edit that got me fired also got me my biggest client",
+      "why_it_works": "Implies a complete arc with unexpected reversal — viewers want both sides of the story"
+    }
+  ],
+  "contrarian_takes": [
+    {
+      "take": "Your editing software doesn't matter. Your taste does. Beginners waste months on gear debates that pros settled in 10 minutes.",
+      "the_real_talk": "DaVinci vs Premiere vs CapCut is a distraction. Every major editor has used multiple tools. The bottleneck is always judgment, not software."
+    },
+    {
+      "take": "Fast cuts don't retain viewers. Interesting cuts do. Most creators confuse pace with quality.",
+      "the_real_talk": "Sub-2-second cuts on boring content just make boring content faster. Retention is about relevance at every moment, not speed."
+    },
+    {
+      "take": "The best editors I know never went viral. Viral is about timing and distribution, not editing skill.",
+      "the_real_talk": "Editing is table stakes. Distribution strategy — posting time, platform algorithm gaming, collab plays — is what actually tips a video into viral."
+    }
+  ],
+  "content_ideas": [
+    {
+      "title": "I used AI to edit for 30 days — here's what broke",
+      "angle": "Not a hype piece. An honest breakdown of where AI editing fails, where it wins, and what it actually changed about the workflow. The 'failure' angle is underexplored.",
+      "format": "Talking head + screen record split — 10-15 min YouTube, cut into 3 Reels"
+    },
+    {
+      "title": "Recreating a 10M-view edit to find the actual secret",
+      "angle": "Frame-by-frame deconstruction of a viral video's editing choices. Most editors talk theory — this is forensic. Nobody does this with enough specificity.",
+      "format": "Screen record with voiceover — works as long-form and as Shorts clips"
+    },
+    {
+      "title": "My client said this edit was 'too good' and didn't post it",
+      "angle": "The uncomfortable reality that clients don't always want the best work — they want safe work. Opens a conversation about creative control that editors never talk about publicly.",
+      "format": "Confessional talking head — short-form first, long-form follow-up"
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viral Hook Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0ede8;
+    --muted: #6b6860;
+    --accent: #e8ff47;
+    --accent2: #ff6b47;
+    --accent3: #47c4ff;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  .container { max-width: 800px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  header {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .logo-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-tag::before { content: ''; width: 24px; height: 1px; background: var(--accent); display: inline-block; }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 480px;
+  }
+
+  .input-zone {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 48px;
+  }
+
+  .topic-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    padding: 14px 20px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+    min-width: 0;
+  }
+
+  .topic-input::placeholder { color: var(--muted); }
+  .topic-input:focus { border-color: var(--accent); }
+
+  .generate-btn {
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    padding: 14px 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .generate-btn:hover { opacity: 0.9; }
+  .generate-btn:active { transform: scale(0.97); }
+  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .chips {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: -32px; margin-bottom: 40px;
+  }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .chip:hover { border-color: var(--border2); color: var(--text); }
+
+  .loading {
+    display: none;
+    padding: 40px 0;
+    text-align: center;
+  }
+
+  .loader-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  .results { display: none; }
+
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .trend-box {
+    background: var(--surface);
+    border-left: 2px solid var(--accent);
+    padding: 20px 24px;
+    border-radius: 0 6px 6px 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #b8b4ac;
+  }
+
+  .hooks-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .hook-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+
+  .hook-card:hover { border-color: var(--border2); }
+
+  .hook-type {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+
+  .type-curiosity_gap { background: rgba(232,255,71,0.1); color: var(--accent); }
+  .type-contrarian_opener { background: rgba(255,107,71,0.1); color: var(--accent2); }
+  .type-pattern_interrupt { background: rgba(71,196,255,0.1); color: var(--accent3); }
+  .type-identity_hook { background: rgba(180,100,255,0.12); color: #c47fff; }
+  .type-story_teaser { background: rgba(100,220,140,0.1); color: #64dc8c; }
+
+  .hook-text {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .hook-why {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .hook-why::before { content: '↳ '; }
+
+  .copy-btn {
+    float: right;
+    margin-top: -44px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.06em;
+  }
+  .copy-btn:hover { border-color: var(--border2); color: var(--text); }
+
+  .takes-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .take-card {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .take-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+
+  .take-real {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .take-real strong {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent2);
+    font-weight: 500;
+    margin-right: 6px;
+  }
+
+  .ideas-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .idea-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .idea-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .idea-title::before { content: '"'; color: var(--muted); }
+  .idea-title::after { content: '"'; color: var(--muted); }
+
+  .idea-angle {
+    font-size: 13px;
+    color: #8a877e;
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
+
+  .idea-format {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .error-box {
+    display: none;
+    background: rgba(255,80,80,0.08);
+    border: 1px solid rgba(255,80,80,0.2);
+    border-radius: 6px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #ff9090;
+    margin-bottom: 24px;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0 48px;
+    margin-top: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-link {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .footer-link:hover { color: var(--text); }
+
+  @media (max-width: 520px) {
+    .input-zone { flex-direction: column; }
+    .generate-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="container">
+  <header>
+    <div class="logo-tag">viral hook generator</div>
+    <h1>Turn any topic into<br><span>scroll-stopping hooks</span></h1>
+    <p class="subtitle">AI-powered hook generation for video editors and short-form creators. No fluff, no corporate speak.</p>
+  </header>
+
+  <div class="input-zone">
+    <input
+      type="text"
+      class="topic-input"
+      id="topicInput"
+      placeholder="e.g. video editing, reels growth, youtube automation..."
+      autocomplete="off"
+    />
+    <button class="generate-btn" id="generateBtn" onclick="generate()">Generate →</button>
+  </div>
+
+  <div class="chips">
+    <span class="chip" onclick="setTopic('video editing')">video editing</span>
+    <span class="chip" onclick="setTopic('youtube automation')">youtube automation</span>
+    <span class="chip" onclick="setTopic('reels growth')">reels growth</span>
+    <span class="chip" onclick="setTopic('content creation')">content creation</span>
+    <span class="chip" onclick="setTopic('podcast editing')">podcast editing</span>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+  <div class="loading" id="loading"><div class="loader-text" id="loaderText">analyzing trends...</div></div>
+
+  <div class="results" id="results">
+    <div class="section" style="animation-delay: 0.05s">
+      <div class="section-label">trend analysis</div>
+      <div class="trend-box" id="trendBox"></div>
+    </div>
+
+    <div class="section" style="animation-delay: 0.1s">
+      <div class="section-label">viral hooks</div>
+      <div class="hooks-grid" id="hooksGrid"></div>
+    </div>
+
+    <div class="section" style="animation-delay: 0.15s">
+      <div class="section-label">contrarian takes</div>
+      <div class="takes-list" id="takesList"></div>
+    </div>
+
+    <div class="section" style="animation-delay: 0.2s">
+      <div class="section-label">content ideas</div>
+      <div class="ideas-list" id="ideasList"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-text">viral-hook-generator — built with Claude</span>
+    <a class="footer-text footer-link" href="https://github.com" target="_blank">→ view on github</a>
+  </footer>
+</div>
+
+<script>
+const TREND_SIGNALS = {
+  "video editing": ["AI-assisted color grading is replacing 3-hour manual workflows","CapCut templates are commoditizing editing; originality is the moat","Sub-3-second cuts dominate retention on Shorts/Reels","Editors who understand audio psychology earn 2x more than pure visual editors","Multicam B-roll faking is now a standard growth hack"],
+  "youtube automation": ["Faceless channels hit 100K faster than personal brand channels in 2024","AI voiceovers crossed the uncanny valley — audiences can't tell anymore","Thumbnail psychology > SEO for click-through in most niches","Repurposing long-form to Shorts is the fastest compound growth loop","Automation + niche specificity is beating broad general channels"],
+  "reels growth": ["Hook length under 1.5 seconds is the new standard on Reels","Raw, lo-fi content outperforms over-produced content 3:1 on Reels","Audio selection accounts for 40% of viral coefficient on Reels","Collaboration Reels get algorithmic double-exposure","Comment-bait CTAs at 7-second mark spike completion rate"],
+  "content creation": ["Creator burnout is the #1 channel killer — batching is the fix","Distribution beats content quality for growth under 10K followers","Personal stories with universal lessons outperform how-to content","Posting consistency beats viral luck 9 times out of 10","The build-in-public format has 4x higher engagement than tutorials"],
+  "default": ["Authenticity signals are weighted higher by algorithms post-2024","Short-form video is still the fastest path to audience trust","Niche specificity beats broad appeal for monetization speed","The creator economy rewards systems thinkers, not just storytellers","Repurposing is the highest-ROI activity for solo creators"]
+};
+
+function getSignals(topic) {
+  const t = topic.toLowerCase();
+  for (const [key, sigs] of Object.entries(TREND_SIGNALS)) {
+    if (key !== 'default' && (t.includes(key) || key.includes(t))) return sigs;
+  }
+  return TREND_SIGNALS.default;
+}
+
+function setTopic(t) {
+  document.getElementById('topicInput').value = t;
+  document.getElementById('topicInput').focus();
+}
+
+const loaderMessages = ["analyzing trends...", "crafting hooks...", "finding contrarian angles...", "generating content ideas..."];
+let loaderInterval;
+
+function startLoader() {
+  let i = 0;
+  const el = document.getElementById('loaderText');
+  el.textContent = loaderMessages[0];
+  loaderInterval = setInterval(() => {
+    i = (i + 1) % loaderMessages.length;
+    el.textContent = loaderMessages[i];
+  }, 900);
+}
+
+function stopLoader() { clearInterval(loaderInterval); }
+
+async function generate() {
+  const topic = document.getElementById('topicInput').value.trim();
+  if (!topic) { document.getElementById('topicInput').focus(); return; }
+
+  const btn = document.getElementById('generateBtn');
+  const loading = document.getElementById('loading');
+  const results = document.getElementById('results');
+  const errorBox = document.getElementById('errorBox');
+
+  btn.disabled = true;
+  loading.style.display = 'block';
+  results.style.display = 'none';
+  errorBox.style.display = 'none';
+  startLoader();
+
+  const signals = getSignals(topic);
+  const signalText = signals.map(s => `- ${s}`).join('\n');
+
+  const systemPrompt = `You are a viral content strategist and video creator with 8 years of experience growing channels from zero to millions. Your voice is: direct, slightly provocative, human, specific. Zero corporate speak. You NEVER write "In today's fast-paced world", "As a content creator", numbered how-to lists, or generic phrases like "create value", "be consistent". Your outputs feel like they came from a creator who's been in the trenches — raw, confident, occasionally sarcastic, always actionable. Always respond with ONLY valid JSON. No explanation before or after. No markdown fences.`;
+
+  const userPrompt = `Topic: "${topic}"
+
+Current trend signals (use these to make output feel timely and grounded):
+${signalText}
+
+Generate a JSON object with exactly this structure:
+{
+  "topic": "${topic}",
+  "trend_summary": "2-3 sentence analysis of what's actually happening in this space right now. Sound like someone who's been watching this for years. Be specific.",
+  "hooks": [
+    {"type": "curiosity_gap", "hook": "Opens a loop the viewer needs to close. Under 12 words.", "why_it_works": "One sentence on the psychological trigger"},
+    {"type": "contrarian_opener", "hook": "Challenges something most people believe. Slightly aggressive. Under 15 words.", "why_it_works": "One sentence on the tension it creates"},
+    {"type": "pattern_interrupt", "hook": "Unexpected — weird stat, confession, or counterintuitive claim. Under 15 words.", "why_it_works": "One sentence on why this breaks expectations"},
+    {"type": "identity_hook", "hook": "Makes a specific type of person feel seen. Pain point or aspiration. Under 15 words.", "why_it_works": "One sentence on the identity it triggers"},
+    {"type": "story_teaser", "hook": "Hints at a journey or transformation. Implies before and after. Under 15 words.", "why_it_works": "One sentence on the story arc it suggests"}
+  ],
+  "contrarian_takes": [
+    {"take": "Goes against common advice in the ${topic} space. 1-2 sentences max.", "the_real_talk": "Actual reasoning. Specific, not vague. 1-2 sentences."},
+    {"take": "Different angle from the first one.", "the_real_talk": "The reasoning."},
+    {"take": "Makes practitioners of ${topic} uncomfortable or defensive.", "the_real_talk": "Why this is actually true even if hard to hear."}
+  ],
+  "content_ideas": [
+    {"title": "Video title that makes someone stop scrolling. Under 10 words.", "angle": "What makes this different from 1000 videos already made. 1-2 sentences.", "format": "Format type (Talking head, Screen record, etc.)"},
+    {"title": "Second idea — different format or angle.", "angle": "The unique spin.", "format": "Format type"},
+    {"title": "Third idea — go unexpected. Not the obvious content.", "angle": "Why this angle hasn't been done well yet.", "format": "Format type"}
+  ]
+}
+
+Be specific to "${topic}". Generic outputs are worthless. Make it feel like advice from someone who's actually in this space.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    });
+
+    const data = await response.json();
+    let raw = data.content?.[0]?.text?.trim() || '';
+    if (raw.startsWith('```')) { raw = raw.split('```')[1]; if (raw.startsWith('json')) raw = raw.slice(4); raw = raw.trim(); }
+
+    const result = JSON.parse(raw);
+    renderResults(result);
+  } catch (err) {
+    errorBox.textContent = 'Failed to generate. Check your API key and try again. Error: ' + err.message;
+    errorBox.style.display = 'block';
+  } finally {
+    stopLoader();
+    btn.disabled = false;
+    loading.style.display = 'none';
+  }
+}
+
+function renderResults(data) {
+  document.getElementById('trendBox').textContent = data.trend_summary;
+
+  const hooksGrid = document.getElementById('hooksGrid');
+  hooksGrid.innerHTML = data.hooks.map(h => `
+    <div class="hook-card">
+      <span class="hook-type type-${h.type}">${h.type.replace(/_/g,' ')}</span>
+      <button class="copy-btn" onclick="copyText('${h.hook.replace(/'/g,"\\'")}', this)">copy</button>
+      <div class="hook-text">"${h.hook}"</div>
+      <div class="hook-why">${h.why_it_works}</div>
+    </div>
+  `).join('');
+
+  const takesList = document.getElementById('takesList');
+  takesList.innerHTML = data.contrarian_takes.map(t => `
+    <div class="take-card">
+      <div class="take-text">${t.take}</div>
+      <div class="take-real"><strong>real talk</strong>${t.the_real_talk}</div>
+    </div>
+  `).join('');
+
+  const ideasList = document.getElementById('ideasList');
+  ideasList.innerHTML = data.content_ideas.map(i => `
+    <div class="idea-card">
+      <div class="idea-title">${i.title}</div>
+      <div class="idea-angle">${i.angle}</div>
+      <span class="idea-format">${i.format}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('results').style.display = 'block';
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+document.getElementById('topicInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') generate();
+});
+</script>
+</body>
+</html>
